@@ -48,3 +48,8 @@ Affects: W009.
 "A: Yes, download them": the 8 libraries the demo installs, once, from github.com/ivsg-psu into the git-ignored `Utilities/`.  ← Q007
 Why: the tests cannot run without them.
 Affects: W001, W006.
+
+## D009 · 2026-12-27 ET, about 4:29 AM · Sean Brennan (passed on by the Kit's session, Kit Q383 A and Q384 A)
+M1 to M5 come into `script_demo_DataClean.m` as steps that run on a fresh copy; M6 to M9 as sections that run only when `LargeData/` is there and say when they are skipped. The batch menu (M10) is still used, stays in `script_mainDataClean_mappingVan.m` and is repaired there, tested on made-up files only.  ← the list M1 to M10
+Note: decided before the branch of 2026-01-27 was found (Q009).
+Affects: W012, W013.
