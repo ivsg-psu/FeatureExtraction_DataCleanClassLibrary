@@ -78,6 +78,9 @@ function matDataCellArray  = fcn_DataClean_loadMatDataFromDirectories(rootdirs, 
 % Revision history
 % 2024_09_13 - Sean Brennan, sbrennan@psu.edu
 % -- wrote the code originally
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% -- lists files with MATLAB's dir command, since
+%    fcn_DebugTools_listDirectoryContents is being removed from DebugTools
 
 %% Debugging and Input checks
 
@@ -218,7 +221,15 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% Find all the files that will be queried
-only_directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (matQueryString), (0), (fid));
+only_directory_filelist = [];
+for ith_directory = 1:length(rootdirs)
+    foundListing = dir(fullfile(rootdirs{ith_directory},'**',matQueryString));
+    foundListing = foundListing(~[foundListing.isdir]); % Keep files only
+    only_directory_filelist = [only_directory_filelist; foundListing]; %#ok<AGROW>
+end
+if fid>0
+    fprintf(fid,'Searched for: %s. Files found: %.0f\n',matQueryString,length(only_directory_filelist));
+end
 
 
 %% Loop through all the directories

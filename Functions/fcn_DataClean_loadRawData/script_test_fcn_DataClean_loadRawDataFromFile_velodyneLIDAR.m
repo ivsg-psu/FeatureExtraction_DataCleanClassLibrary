@@ -1,5 +1,5 @@
- % script_test_fcn_DataClean_loadMappingVanDataFromFile.m
-% tests fcn_DataClean_loadMappingVanDataFromFile.m
+% script_test_fcn_DataClean_loadRawDataFromFile_velodyneLIDAR.m
+% tests fcn_DataClean_loadRawDataFromFile_velodyneLIDAR.m
 
 % Revision history
 % 2023_06_19 - sbrennan@psu.edu
@@ -8,6 +8,9 @@
 % -- fixed typo in comments where script had wrong name! 
 % 2023_06_26 - xfc5113@psu.edu
 % -- Update the default data information
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% -- renamed the file and header to match the function it tests
+% -- added the fid input, which the function requires
 
 %% Set up the workspace
 close all
@@ -63,7 +66,8 @@ filename = '_slash_velodyne_points.txt'
 file_path = fullfile(dataFolder,filename);
 
 datatype = 'lidar3d';
-Velodyne_lidar_structure = fcn_DataClean_loadRawDataFromFile_velodyneLIDAR(file_path,datatype);
+fid = 1; % 1 --> print to console
+Velodyne_lidar_structure = fcn_DataClean_loadRawDataFromFile_velodyneLIDAR(file_path,datatype,fid);
 
 
 

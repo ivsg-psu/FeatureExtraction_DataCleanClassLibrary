@@ -7,6 +7,11 @@
 % For example:
 % type('script_test_fcn_geometry_all_stdout.txt')
 
+% Revision history:
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% -- runs every test script, not only those whose name matches a function
+% -- added a summary of the results at the end
+
 % clearvars; 
 close all; 
 clc;
@@ -79,7 +84,9 @@ flags_isEitherTestScriptOrTestedFunction = flags_isMfileTestedFunction+flags_isM
 
 %% Summarize results
 fprintf(1,'\nSUMMARY OF FOUND FILES: \n');
-indicies_filesToTest = find(1==flags_isMfileTestingScriptWithMatchingFunction);
+% Every test script is run, also one whose name matches no function (these are
+% listed below in red, since the name is probably wrong)
+indicies_filesToTest = find(1==flags_isMfileTestingScript);
 if ~isempty(indicies_filesToTest)
     fcn_DebugTools_cprintf('*blue','The following scripts were found that will be tested:\n');
     for ith_file = 1:length(indicies_filesToTest)
@@ -147,6 +154,27 @@ for ith_testScript = 1:NtestScripts
     telapsed = toc(tstart);
     testing_times(ith_testScript) = telapsed;
 end
+
+%% Summarize the test results
+fprintf(1,'\nSUMMARY OF TEST RESULTS:\n');
+Npassed = 0;
+for ith_testScript = 1:NtestScripts
+    currentFileIndex = indicies_filesToTest(ith_testScript);
+    if all([allResults{ith_testScript,1}.Passed])
+        Npassed = Npassed+1;
+        resultString = 'passed';
+    else
+        resultString = 'FAILED';
+        % Say so when the test asks for data that is not on this computer
+        testLines = readlines(fullfile(all_files(currentFileIndex).folder,all_files(currentFileIndex).name));
+        testLines = testLines(~startsWith(strtrim(testLines),'%'));
+        if ~isfolder(fullfile(pwd,'LargeData')) && any(contains(testLines,'LargeData'))
+            resultString = 'FAILED (uses the LargeData folder, which is not here)';
+        end
+    end
+    fprintf(1,'\t%s: %s\n',all_files(currentFileIndex).name,resultString);
+end
+fprintf(1,'%.0f of %.0f test scripts passed.\n',Npassed,NtestScripts);
 diary off
 
 close all;

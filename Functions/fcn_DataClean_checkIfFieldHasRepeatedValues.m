@@ -53,7 +53,10 @@ function [flags,offending_sensor,return_flag] = fcn_DataClean_checkIfFieldHasRep
 % Revision history:
 %     
 % 2024_11_07: sbrennan@psu.edu
-% -- wrote the code originally 
+% -- wrote the code originally
+% 2026_12_27: S. Brennan (drafted with Claude)
+% -- fixed a stop with "Index exceeds the number of array elements" whenever
+%    a field did have repeated values
 
 %% Debugging and Input checks
 
@@ -212,19 +215,14 @@ for i_data = 1:length(sensor_names)
         fprintf(fid,'\t Checking sensor %d of %d: %s\n',i_data,length(sensor_names),sensor_name);
     end
     
-    unique_values = unique(sensor_data.(field_name),'stable');
-    
-    % For debugging
-    if 1==0
-        disp([unique_values == sensor_data.(field_name) sensor_data.(field_name)])
-    end
     % Don't compare NaN values
     if all(isnan(sensor_data.(field_name)))
         flag_no_repeats_detected = 1;
     else
-        indiciesToTest = find(~isnan(sensor_data.(field_name)));
+        valuesToTest = sensor_data.(field_name)(~isnan(sensor_data.(field_name)));
 
-        if ~isequal(unique_values(indiciesToTest),sensor_data.(field_name)(indiciesToTest))
+        % If any value repeats, there are fewer unique values than values
+        if length(unique(valuesToTest))~=length(valuesToTest)
             flag_no_repeats_detected = 0;
         else
             flag_no_repeats_detected = 1;

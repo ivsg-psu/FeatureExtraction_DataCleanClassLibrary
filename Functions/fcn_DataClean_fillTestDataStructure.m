@@ -150,6 +150,9 @@ function [dataStructure, time_corruption_type_string] = fcn_DataClean_fillTestDa
 % 2024_11_07: sbrennan@psu.edu
 % -- fixed bug where time start was different for different sensors. Fixed
 % by adding variable to record start time --> nowTime
+% 2026_12_27: S. Brennan (drafted with Claude)
+% -- fills the Bag_Time field, which fcn_DataClean_initializeDataByType now
+%    creates. Before this, every call stopped with "Unknown field found!"
 
 % TO DO
 % 
@@ -273,7 +276,8 @@ ROS_time_offset = 0.00123; % It will be just a very small bit off
 fields_to_calculate_times_for = [...
     {'GPS_Time'}...
     {'Trigger_Time'}...
-    {'ROS_Time'},...    
+    {'ROS_Time'},...
+    {'Bag_Time'},...
     ];
 
 % Add noise?
@@ -375,7 +379,8 @@ for i_data = 1:length(names)
             
             timeSimulated = timeSensor  + nowTime;
             
-            if strcmp(subFieldName,'ROS_Time')
+            % Bag_Time is measured by the same ROS clock as ROS_Time
+            if any(strcmp(subFieldName,{'ROS_Time','Bag_Time'}))
                 timeSimulated = timeSimulated+ROS_time_offset;
             end
             sensor_structure.(subFieldName) = timeSimulated;

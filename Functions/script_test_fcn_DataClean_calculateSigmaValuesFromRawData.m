@@ -38,9 +38,10 @@ time_diff_Host = diff(LiDAR_Host_Time);
 
 N_cell = length(rawDataCellArrayLaneOne);
 rawDataWithENUCellArray = {};
+ref_baseStationLLA = [40.86368573 -77.83592832 344.189]; % Test track base station
 for idx_cell = 1:N_cell
     rawDataStructure = rawDataCellArrayLaneOne{idx_cell};
-    rawDataStructureWithENU = fcn_Transform_convertLLA2ENU(rawDataStructure);
+    rawDataStructureWithENU = fcn_DataClean_fillGPSENUFields(rawDataStructure, ref_baseStationLLA);
     rawDataWithENUCellArray{idx_cell,1} = rawDataStructureWithENU;
   
 end

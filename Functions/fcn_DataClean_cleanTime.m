@@ -92,6 +92,9 @@ function [cleanDataStruct, subPathStrings]  = fcn_DataClean_cleanTime(rawDataStr
 % -- separated cleanTime out from cleanData
 % -- removed refLLA input
 % -- added saveFlags and plotFlags
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% -- switched off a leftover save that could overwrite the example data file
+%    ExampleData_trimDataToCommonStartEndGPSTimes3.mat during normal use
 
 %% Debugging and Input checks
 
@@ -668,7 +671,7 @@ while 1==flag_stay_in_main_loop
 
     if (1==flag_keep_checking) && (0==time_flags.ROS_Time_has_consistent_start_end_across_GPS_sensors)
         % Used to create test data
-        if 1==1
+        if 1==0
             fullExampleFilePath = fullfile(cd,'Data','ExampleData_trimDataToCommonStartEndGPSTimes3.mat');
             dataStructure = nextDataStructure;
             save(fullExampleFilePath,'dataStructure');

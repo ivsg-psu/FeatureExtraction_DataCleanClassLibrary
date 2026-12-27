@@ -103,6 +103,9 @@ function rawDataCellArray  = fcn_DataClean_loadRawDataFromDirectories(rootdirs, 
 % Revision history
 % 2024_09_13 - Sean Brennan, sbrennan@psu.edu
 % -- wrote the code originally
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% -- lists folders with MATLAB's dir command, since
+%    fcn_DebugTools_listDirectoryContents is being removed from DebugTools
 
 %% Debugging and Input checks
 
@@ -282,7 +285,15 @@ end
 
 
 %% Find all the directories that will be queried
-only_directory_filelist  = fcn_DebugTools_listDirectoryContents(rootdirs, (bagQueryString), (1), (fid));
+only_directory_filelist = [];
+for ith_directory = 1:length(rootdirs)
+    foundListing = dir(fullfile(rootdirs{ith_directory},'**',bagQueryString));
+    foundListing = foundListing([foundListing.isdir] & ~strcmp({foundListing.name},'..')); % Keep folders only
+    only_directory_filelist = [only_directory_filelist; foundListing]; %#ok<AGROW>
+end
+if fid>0
+    fprintf(fid,'Searched for: %s. Folders found: %.0f\n',bagQueryString,length(only_directory_filelist));
+end
 
 %% Loop through all the directories
 % Initialize key storage variables

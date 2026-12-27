@@ -1,3 +1,17 @@
+% script_demo_DataClean.m
+% Demonstrates the main steps of the DataClean library: load, merge, fill
+% the ENU fields, and clean. Without the large data files it runs on a small
+% example in the Data folder.
+
+% Revision history:
+% 2025_05_20 - X. Cao
+% -- wrote the code originally
+% 2026_12_27 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- runs on a fresh copy of the repo: LargeData is optional, and example
+%    data is used if the large data file is not there
+% -- fixed the check after loading: load returns a structure, not a cell array
+% -- moved the LiDAR transform step to the TransformClassLibrary repo
+
 %
 % Known issues:
 %  (as of 2019_10_04) - Odometry on the rear encoders is quite wonky. For
@@ -163,7 +177,11 @@ end
 
 %% Do we need to set up the work space?
 if ~exist('flag_DataClean_Folders_Initialized','var')
-    this_project_folders = {'Functions','LargeData','Data'};
+    this_project_folders = {'Functions','Data'};
+    if isfolder(fullfile(pwd,'LargeData'))
+        % LargeData is not in the repo, so a fresh copy does not have it
+        this_project_folders{end+1} = 'LargeData';
+    end
     fcn_INTERNAL_initializeUtilities(library_name,library_folders,library_url,this_project_folders);
     flag_DataClean_Folders_Initialized = 1;
 end
@@ -198,11 +216,27 @@ Identifiers.SourceBagFileName =''; % This is filled in automatically for each fi
 % % Check the results
 % assert(iscell(rawDataCellArray));
 
-% OR Load mat file
-rawDataCellArray = load('LargeData\2024-11-26\Secnario1_1_CCW_rawData.mat');
-% Check the results
-assert(iscell(rawDataCellArray));
+% OR Load mat file, if it is on this computer. It is too large for the repo.
+rawDataFile = fullfile(cd,'LargeData','2024-11-26','Secnario1_1_CCW_rawData.mat');
+flag_useLargeData = isfile(rawDataFile);
+if flag_useLargeData
+    % The load command returns a structure with one field per saved variable
+    loadedVariables = load(rawDataFile);
+    variableNames = fieldnames(loadedVariables);
+    rawDataCellArray = loadedVariables.(variableNames{1});
+    % Check the results
+    assert(iscell(rawDataCellArray));
+    ref_baseStationLLA = [40.86368573 -77.83592832 344.189]; % Test track base station
+else
+    % Use the small example in the repo. It is one recording, already merged.
+    fprintf(1,'\nLarge data file not found: %s\nUsing the example data in the Data folder instead.\n',rawDataFile);
+    load(fullfile(cd,'Data','ExampleData_cleanData2.mat'),'dataStructure');
+    mergedRawDataCellArray = {dataStructure};
+    ref_baseStationLLA = [40.44181017, -79.76090840, 327.428]; % Pittsburgh, site 1
+end
+
 %% Merge datasets belonging to one collection
+if flag_useLargeData
 % Specify the nearby time
 thresholdTimeNearby = 2;
 
@@ -234,9 +268,10 @@ plotFlags.mergedplotFormat.MarkerSize = 5;
 
 % Check the results
 assert(iscell(mergedRawDataCellArray));
+end % Ends if statement on whether the large data is there
+
 %% Fill the ENU fields in GPS sensors
-ref_baseStationLLA = [40.86368573 -77.83592832 344.189]; % Test track base station
-% ref_baseStationLLA = [40.44181017, -79.76090840, 327.428]; % Pittsburgh (NOTE: not used)
+% ref_baseStationLLA, the origin, is set above to match the data
 filledDataStructure =  fcn_DataClean_fillGPSENUFields(mergedRawDataCellArray{1},ref_baseStationLLA);
 %% Process the data clean
 fig_num = 0;
@@ -244,21 +279,14 @@ fid = 1;
 cleanDataStruct = fcn_DataClean_cleanData_demo(filledDataStructure, (ref_baseStationLLA), (fid), ([]), (fig_num));
 
 
-%% Load transformation matrices
-load("Data\Transformation\M_calibration_GPS_to_Vehicle_2024-05-15.mat") % GPS calibration matrix
-load("Data\Transformation\RearRightGPS_offset_relative_to_VehicleOrigin.mat") % Relative offset from rear right GPS to vehicle origin
-load("Data\Transformation\M_transform_LiDARVelodyne_to_RearRightGPS_2025_03_27.mat") % Transformation from Velodyne LiDAR to rear right GPS
-%% Transform the LiDAR point cloud from LiDAR coordiante system to ENU coordiante system
-ROI = struct;
-ROI.X_lim = [-10 10];
-ROI.Y_lim = [-3 3];
+% Check the results
+assert(isstruct(cleanDataStruct));
+fprintf(1,'\nDemo finished. Sensors in the cleaned data:\n');
+disp(fieldnames(cleanDataStruct));
 
-ROI.Z_lim = [-0.5 1];
-
-LiDAR_DataStructure = cleanDataStruct.Lidar_Velodyne_Rear;
-LiDAR_DataStructure_Vehicle = fcn_Transform_transformLiDARToVehicle(LiDAR_DataStructure,RearRightGPS_offset_relative_to_VehicleOrigin,...
-    M_calibration_GPS_to_Vehicle, M_transform_LiDARVelodyne_to_RearRightGPS);
-LiDAR_DataStructure_Vehicle_filtered = fcn_LaneDetection_filterPointCloudInROI(LiDAR_DataStructure_Vehicle,ROI);
+%% Transform the LiDAR point cloud into vehicle coordinates
+% This step belongs to the TransformClassLibrary repo, and is shown in its
+% demo, so that this library does not need that one.
 
 %% Align frames between sensors: To be done
 

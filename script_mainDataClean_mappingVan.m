@@ -109,6 +109,9 @@
 % -- updated PlotRoad to fix plotting bugs
 % 2024_12_16 - S. Brennan, sbrennan@psu.edu
 % -- updated debug library
+% 2026_12_27 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- lists files with MATLAB's dir command, since
+%    fcn_DebugTools_listDirectoryContents is being removed from DebugTools
 
 %
 % Known issues:
@@ -614,8 +617,8 @@ fcn_INTERNAL_confirmDirectoryExists(mergedKalmanFilteredDirectory);
 %%%
 % Query the raw bags available for parsing within rawBagSearchDirectory
 fileQueryString = '*.bag'; % The more specific, the better to avoid accidental loading of wrong information
-flag_fileOrDirectory = 0; % 0 --> file, 1 --> directory
-directory_allRawBagFiles = fcn_DebugTools_listDirectoryContents({rawBagSearchDirectory}, (fileQueryString), (flag_fileOrDirectory), (-1));
+directory_allRawBagFiles = dir(fullfile(rawBagSearchDirectory,'**',fileQueryString));
+directory_allRawBagFiles = directory_allRawBagFiles(~[directory_allRawBagFiles.isdir]); % Keep files only
 
 
 % % % if 1==0
@@ -678,8 +681,8 @@ directory_allRawBagFiles = fcn_DebugTools_listDirectoryContents({rawBagSearchDir
 %%%
 % Query the merged mat files available for cleaning
 fileQueryString = '*.mat'; % The more specific, the better to avoid accidental loading of wrong information
-flag_fileOrDirectory = 0; % 0 --> file, 1 --> directory
-directory_allMergedMatFiles = fcn_DebugTools_listDirectoryContents({parsedMATLAB_PoseOnlyMergedDirectory}, (fileQueryString), (flag_fileOrDirectory), (-1));
+directory_allMergedMatFiles = dir(fullfile(parsedMATLAB_PoseOnlyMergedDirectory,'**',fileQueryString));
+directory_allMergedMatFiles = directory_allMergedMatFiles(~[directory_allMergedMatFiles.isdir]); % Keep files only
 
 
 if 1==1

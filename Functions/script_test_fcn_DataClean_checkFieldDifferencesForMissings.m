@@ -420,12 +420,17 @@ sensors_to_check = 'cow';
 
 string_any_or_all = 'any';
 [flags,offending_sensor] = fcn_DataClean_checkFieldDifferencesForMissings(initial_test_structure, field_name, (flags), (threshold_for_agreement), (expectedJump), (string_any_or_all),(sensors_to_check),(fid));
-assert(isequal(flags.measurements_has_no_missing_sample_differences_in_any_cow_senso,0));
+% MATLAB cuts names at namelengthmax: 63 letters in older releases, more in newer ones
+flagName = 'measurements_has_no_missing_sample_differences_in_any_cow_sensors';
+flagName = flagName(1:min(length(flagName),namelengthmax));
+assert(isequal(flags.(flagName),0));
 assert(strcmp(offending_sensor,'cow1'));
 
 string_any_or_all = 'all';
 [flags,offending_sensor] = fcn_DataClean_checkFieldDifferencesForMissings(initial_test_structure, field_name, (flags), (threshold_for_agreement), (expectedJump), (string_any_or_all),(sensors_to_check),(fid));
-assert(isequal(flags.measurements_has_no_missing_sample_differences_in_all_cow_senso,0));
+flagName = 'measurements_has_no_missing_sample_differences_in_all_cow_sensors';
+flagName = flagName(1:min(length(flagName),namelengthmax));
+assert(isequal(flags.(flagName),0));
 assert(strcmp(offending_sensor,'cow1'));
 
 

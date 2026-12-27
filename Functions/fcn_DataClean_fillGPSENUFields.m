@@ -23,7 +23,10 @@ function convertedDataStructure = fcn_DataClean_fillGPSENUFields(dataStructure, 
 % Revision history:
 %     
 % 2025_05_17: xfc5113@psu.edu
-% -- wrote the code originally 
+% -- wrote the code originally
+% 2026_12_27: S. Brennan (drafted with Claude)
+% -- skips GPS sensors without a Latitude field, which stopped the function
+% -- added script_test_fcn_DataClean_fillGPSENUFields
 
 
 %% check input arguments
@@ -59,8 +62,9 @@ convertedDataStructure = dataStructure;
 for idx_field = 1:N_fields
     field_name = fields{idx_field};
     
-    % Only process fields related to GPS
-    if contains(field_name, 'GPS')
+    % Only process fields related to GPS that hold a position. Some GPS
+    % messages (VTG for velocity, GST for error estimates) hold none.
+    if contains(field_name, 'GPS') && isfield(dataStructure.(field_name), 'Latitude')
         GPS_struct = dataStructure.(field_name);
         converted_GPS_struct = GPS_struct;
 

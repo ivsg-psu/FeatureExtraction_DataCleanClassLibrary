@@ -45,6 +45,9 @@ Utilities/
 # Large data sets
 LargeData/
 
+# Log written by script_test_all_functions
+script_test_fcn_DataClean_all_stdout.txt
+
 # --- Claude_BrennanStarterKit (core) ---
 # Personal Claude notes and settings for this repo (one per computer and person)
 CLAUDE.local.md
