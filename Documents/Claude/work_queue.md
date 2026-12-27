@@ -1,5 +1,5 @@
 # Work queue: DataCleanClassLibrary   (updated 2026-12-27)
-Next IDs: Q012 · S001 · W016 · D012 · T002 · B006 · L001 · R001
+Next IDs: Q013 · S001 · W016 · D012 · T002 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q012 · S001 · W016 · D012 · T002 · B006 · L001 · R001
 
 ## Priorities
 **HOLD on all code fixes (Sean, 2026-12-27 4:58 AM, D010): every card below waits for the comparison of this repo with the others. No code change, no move of M1 to M10, no template work.**
-*As of: 2026-12-27 05:01*
+*As of: 2026-12-27 05:38*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The cleaning functions work, and their tests pass
@@ -29,13 +29,13 @@ Next IDs: Q012 · S001 · W016 · D012 · T002 · B006 · L001 · R001
 - **How:** One bug at a time, each with its test script first failing, then passing.
 - **Then:** Claude runs all tests again.
 - **Next by:** Sean
-- **Next:** Compare the repos (Q009): Sean's branch of January 2026 removes most of these functions. Then Q008.
+- **Next:** Choose the direction (Q012), from the summary of the comparison, 5 minutes. Then Q008, which direction A nearly answers.
 - **Sean's part:** Light: three choices, 10 minutes
 - **Duration:** Claude 3 hours, Sean 10 min
 - **Can start:** after Q009
 - **As of:** 2026-12-27 04:44
 - **W-items:**
-  - W011 (Sean, heavy): this branch and Sean's January 2026 branch are one; next: Sean compares, starting from `Documents/Documentation_DataCleanClassLibrary_BranchComparison.md`
+  - W011 (Sean, light): this branch and Sean's January 2026 branch are one; next: Q012, from the summary in `Documents/Documentation_DataCleanClassLibrary_BranchComparison.md`. For 9 loading functions, one fact is still asked of LoadRawDataToMATLAB (REQ_DataCleanClassLibrary_W011)
   - W010 (Sean, light): the time checks and cleaning functions agree (B001, B002, B003); next: Q008, after the hold
   - W014 (Claude, waiting): heights in ENU use Altitude plus GeoSep, with a test (D011). Resumes when: Sean ends the hold
   - W006 (Claude, waiting): the remaining failing tests pass or are corrected (B004, B005). Resumes when: Q009 is answered, since 9 of the 11 failing tests are removed on that branch
@@ -95,9 +95,9 @@ Next IDs: Q012 · S001 · W016 · D012 · T002 · B006 · L001 · R001
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
-*Self-contained: files, items, options (recommended first), what each leads to. Asked by the Kit's session in its chat, not here. All on hold until Sean's comparison of the repos (D010), which answers Q009.*
+*Self-contained: files, items, options (recommended first), what each leads to. Asked by the Kit's session in its chat, not here. Q012 comes first; Q008 and Q011 are on hold until it is answered (D010). Where older lines say Q009, read Q012.*
 - **Q008** Commit 998dfaa (2025-05-20, "Create script_demo_DataClean") changed the time check, `fcn_DataClean_checkDataTimeConsistency.m`: four results are now set from other results or simply to "passed", and three checks are commented out. The demo can therefore finish while such time errors stay in the data. What should happen? A: switch the checks on again, and repair the cleaning functions until they pass on the example data. B: keep them off only for the demo, through a setting that prints which checks are skipped; they are on for everyone else. C: leave it as it is, and write the skipped checks into the README.
-- **Q009** Which version of this library is the one to work on? Sean's branch `ROS_Time_sample_intervals_match_centiSeconds_in_GPS_sensors` (commit be4d94c, 2026-01-27, "Significant clean-up work", not merged) removes the time-cleaning functions and moves the loading functions to `Functions/DEPRECATED_TO_LOADDATA/`; `main`, from which Claude's branch started, still has them all, plus X. Cao's demo of May 2025. A: Sean's branch is the direction: Claude carries this branch's still-useful changes over to it, and M1 to M9 use the library LoadRawDataToMATLAB. B: `main` is the direction: Claude goes on here, and Sean's branch is set aside. C: Claude first makes a list of every difference, for Sean to choose from.
+- **Q012** (replaces Q009) Where should DataCleanClassLibrary go, now that Sean's January 2026 branch moves loading to LoadRawDataToMATLAB and time cleaning to TimeClean? A: finish the split: this library keeps merging, filtering and plotting; base is the January branch plus main's later changes. Weakest point: its main function then calls 11 functions that are gone. B: `main` is the base and stays whole; the January branch is set aside. Weakest point: it drops the newest loading and time functions. C: join the three libraries again. Weakest point: it undoes a split with releases, and is the most work. Details, and what becomes of M1 to M10: `Documents/Documentation_DataCleanClassLibrary_BranchComparison.md`.
 - **Q011** What should "Data cleaning" and "Kalman filtering" do in the batch menu of `script_mainDataClean_mappingVan.m`? The code does not say; the only hint is old, commented-out code in `fcn_DataClean_cleanData.m:823-908`, where steps 1 to 8 remove outliers, align and merge, and step 9 is a Kalman filter. A: for now both say "not available yet" and stop, without marking any file as done. B: data cleaning runs steps 1 to 8 and Kalman filtering runs step 9, which first need work to run again. C: something else (Sean says what). Until Sean answers, the script does A.
 
 ### Tests to run
