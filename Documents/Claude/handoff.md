@@ -1,5 +1,5 @@
-# Handoff — 2026-12-27 04:44 ET
-Was doing: W012 and W013 (moving M1 to M9 into the demo, repairing the batch menu); stopped before any code change, because Sean's unmerged branch of 2026-01-27 removes or moves most of the functions they need.
+# Handoff — 2026-12-27 04:48 ET
+Was doing: W013, the batch menu: repaired and tested on made-up files; it gives no cleaned file until B002 is repaired. W012 (moving M1 to M9 into the demo) is not started, because Sean's unmerged branch of 2026-01-27 removes or moves most of the functions it needs (Q009). The switched-off time checks are left as they are (Q008).
 State: the demo runs on a fresh copy, on example data; 35 of 53 test scripts pass (7 of the 18 failures need LargeData, 11 are bugs B002 to B005).
 Files touched (uncommitted): none after the last commit on branch `claude/2026-12-27-kit-add` (see git log)
 Running now: nothing

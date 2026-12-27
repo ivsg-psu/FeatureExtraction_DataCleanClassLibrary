@@ -112,6 +112,10 @@
 % 2026_12_27 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % -- lists files with MATLAB's dir command, since
 %    fcn_DebugTools_listDirectoryContents is being removed from DebugTools
+% -- repaired the batch menu: the cleaned data is saved, a file that fails no
+%    longer stops the batch, and steps without code say so
+% -- fixed the calls of fcn_DataClean_stitchStructures and
+%    fcn_DataClean_loadMappingVanDataFromFile in the examples
 
 %
 % Known issues:
@@ -278,7 +282,11 @@ end
 
 %% Do we need to set up the work space?
 if ~exist('flag_DataClean_Folders_Initialized','var')
-    this_project_folders = {'Functions','LargeData'};
+    this_project_folders = {'Functions'};
+    if isfolder(fullfile(pwd,'LargeData'))
+        % LargeData is not in the repo, so a fresh copy does not have it
+        this_project_folders{end+1} = 'LargeData';
+    end
     fcn_INTERNAL_initializeUtilities(library_name,library_folders,library_url,this_project_folders);
     flag_DataClean_Folders_Initialized = 1;
 end
@@ -760,8 +768,8 @@ if 1==flag_keepGoing
     while 0==flag_goodReply
         fprintf(1,'\nWhat type of processing should be done?\n')
         fprintf(1,'\t1. Time cleaning\n');
-        fprintf(1,'\t2. Data cleaning.\n')
-        fprintf(1,'\t3. Kalman filtering.\n')
+        fprintf(1,'\t2. Data cleaning (not available yet).\n')
+        fprintf(1,'\t3. Kalman filtering (not available yet).\n')
         fprintf(1,'\tQ: Quit.\n')
         processingType = input('Selection? [default = 1]:','s');
         if isempty(processingType)
@@ -781,15 +789,13 @@ if 1==flag_keepGoing
         destinationRootFolder = mergedTimeCleaned;
         flag_keepGoing = 1;
     elseif strcmp(processingType,'2')
-        fprintf(1,'Data cleaning\n');
-        flags_toCheck = flags_mergedWasDataCleaned;
-        destinationRootFolder = mergedDataCleaned;        
-        flag_keepGoing = 1;
+        % There is no code for this step yet. When there is, it uses
+        % flags_mergedWasDataCleaned and mergedDataCleaned
+        fprintf(1,'Data cleaning\nThis step is not available yet. No files were changed.\n');
     elseif strcmp(processingType,'3')
-        fprintf(1,'Kalman filtering\n');
-        flags_toCheck = flags_mergedWasKalmanFiltered;
-        destinationRootFolder = mergedKalmanFiltered;        
-        flag_keepGoing = 1;
+        % There is no code for this step yet. When there is, it uses
+        % flags_mergedWasKalmanFiltered and mergedKalmanFiltered
+        fprintf(1,'Kalman filtering\nThis step is not available yet. No files were changed.\n');
     else
         fprintf(1,'Quitting\n');
     end
@@ -801,23 +807,6 @@ if 1==flag_keepGoing
     [flag_keepGoing, startingIndex, endingIndex] = fcn_DebugTools_queryNumberRange(flags_toCheck, (' of the file(s) to parse'), (1), (directory_selectedMergedMatFiles), (1));
 end
 
-%%% Estimate the time it takes to process?
-if 1==0  % 1==flag_keepGoing
-
-    if strcmp(processingType,'1')
-        bytesPerSecond = bytesPerSecondTimeClean;
-    elseif strcmp(processingType,'2')
-        bytesPerSecond = bytesPerSecondDataClean;
-    elseif strcmp(processingType,'3')
-        bytesPerSecond = bytesPerSecondKalmanFilter;
-    end
-    indexRange = (startingIndex:endingIndex);
-
-    [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_selectedMergedMatFiles, bytesPerSecond, (indexRange),(1));
-end
-
-
-
 %%
 % Process the files
 
@@ -826,6 +815,9 @@ if 1==flag_keepGoing
     alltstart = tic;
     Ndone = 0;
     NtoProcess = length(startingIndex:endingIndex);
+    bytesToProcess = sum([directory_selectedMergedMatFiles(startingIndex:endingIndex).bytes]);
+    bytesDone = 0;
+    failedFiles = {}; % Names of files that could not be processed
     for ith_matFile = startingIndex:endingIndex
         Ndone = Ndone + 1;
         sourceFolderName     = directory_selectedMergedMatFiles(ith_matFile).folder;
@@ -860,51 +852,41 @@ if 1==flag_keepGoing
         plotFlags.fig_num_plotAllMatTogether = 1111;
         plotFlags.fig_num_plotAllMatIndividually = [];
 
-        % Call the function
-        sourceDataCellArray = fcn_DataClean_loadMatDataFromDirectories({sourceFolderName}, [], (matQueryString), (1), (plotFlags));
+        % One bad file must not stop the whole batch, so errors are caught,
+        % shown, and listed again at the end. Nothing is saved for that file.
+        try
+            % Call the function
+            sourceDataCellArray = fcn_DataClean_loadMatDataFromDirectories({sourceFolderName}, [], (matQueryString), (1), (plotFlags));
 
-        if strcmp(processingType,'1')
             fprintf(1,'Time cleaning\n');
             ref_baseStationLLA = [40.44181017, -79.76090840, 327.428]; % Pittsburgh (NOTE: not used)
             fig_num  = 1;
             cleanDataStruct = fcn_DataClean_cleanData(sourceDataCellArray{1}.rawDataMerged, (ref_baseStationLLA), (fid), ([]), (fig_num));
-        elseif strcmp(processingType,'2')
-            fprintf(1,'Data cleaning\n');
-            flags_toCheck = flags_mergedWasDataCleaned;
-            destinationRootFolder = mergedDataCleaned;
-            flag_keepGoing = 1;
-        elseif strcmp(processingType,'3')
-            fprintf(1,'Kalman filtering\n');
-            flags_toCheck = flags_mergedWasKalmanFiltered;
-            destinationRootFolder = mergedKalmanFiltered;
-            flag_keepGoing = 1;
-        else
-            fprintf(1,'Quitting\n');
+
+            % Save the result under the same file name in the destination
+            % folder. The listing above then shows this file as cleaned.
+            fcn_DebugTools_makeDirectory(destinationFolder);
+            destinationFile = fullfile(destinationFolder,thisFileFullName);
+            save(destinationFile,'cleanDataStruct');
+            fprintf(1,'Saved: %s\n',destinationFile);
+        catch ME
+            failedFiles{end+1} = thisFileFullName; %#ok<SAGROW>
+            warning('on','backtrace');
+            warning('This file could not be processed, and nothing was saved for it: %s\nReason: %s',thisFileFullName,ME.message);
         end
 
-        %%%%%%%
-
-        
         telapsed = toc(tstart);
-
-        totalBytes = directory_selectedMergedMatFiles(ith_matFile).bytes;
-        predictedFileTime =  totalBytes/bytesPerSecond;
-        fprintf(1,'Processing speed, predicted: %.0f seconds versus actual: %.0f seconds\n',predictedFileTime, telapsed);
-        fprintf(1,'Actual bytes per second: %.0f \n',thisBytes/telapsed);
+        bytesDone = bytesDone + thisBytes;
+        timeLeftInSeconds = toc(alltstart)/bytesDone*(bytesToProcess-bytesDone);
+        fprintf(1,'This file took %.1f seconds (%.0f bytes per second). Estimated time left: %.1f minutes\n',telapsed,thisBytes/telapsed,timeLeftInSeconds/60);
     end
     alltelapsed = toc(alltstart);
 
-    % Check prediction
-    fprintf(1,'\nTotal time to process: \n');
-    if timeInSeconds<100
-        fprintf(1,'\tEstimated: %.2f seconds \n', timeInSeconds)
-        fprintf(1,'\tActual:    %.2f seconds \n', alltelapsed);
-    elseif timeInSeconds>=100 && timeInSeconds<3600
-        fprintf(1,'\tEstimated: %.2f seconds (e.g. %.2f minutes)\n',timeInSeconds, timeInSeconds/60);
-        fprintf(1,'\tActual:    %.2f seconds (e.g. %.2f minutes)\n',alltelapsed, alltelapsed/60);
-    else
-        fprintf(1,'\tEstimated: %.2f seconds (e.g. %.2f minutes, or %.2f hours)\n',timeInSeconds, timeInSeconds/60, timeInSeconds/3600);
-        fprintf(1,'\tActual:    %.2f seconds (e.g. %.2f minutes, or %.2f hours)\n',alltelapsed, alltelapsed/60, alltelapsed/3600);
+    % Summarize
+    fprintf(1,'\nTotal time to process: %.2f seconds (e.g. %.2f minutes, or %.2f hours)\n',alltelapsed, alltelapsed/60, alltelapsed/3600);
+    fprintf(1,'Files cleaned and saved: %.0f of %.0f\n',NtoProcess-length(failedFiles),NtoProcess);
+    for ith_failed = 1:length(failedFiles)
+        fprintf(1,'\tNOT processed: %s\n',failedFiles{ith_failed});
     end
 
 end
@@ -1078,7 +1060,8 @@ date = '2024-07-10';
 bagName = "mapping_van_2024-07-10-19-41-49_0";
 largeDataBagPath = fullfile(pwd, 'LargeData',date, bagName);
 
-[rawData, ~] = fcn_DataClean_loadMappingVanDataFromFile(largeDataBagPath, bagName, fid,[], []);
+% The Identifiers are those set above, for the same recording
+rawData = fcn_DataClean_loadMappingVanDataFromFile(largeDataBagPath, Identifiers, (bagName), (fid), ([]), ([]));
 
 dataStructure = rawData;
 field_string = 'GPS_Time'; % Get the GPS_Time
@@ -1156,7 +1139,7 @@ s3.sub2.a = 3*ones(3,1);
 cellArrayOfStructures{1} = s1;
 cellArrayOfStructures{2} = s2;
 cellArrayOfStructures{3} = s3;
-[stitchedStructure, uncommonFields] = fcn_DataClean_stichStructures(cellArrayOfStructures, (fig_num));
+[stitchedStructure, uncommonFields] = fcn_DataClean_stitchStructures(cellArrayOfStructures, (fig_num));
 
 % Check the output types
 assert(isstruct(stitchedStructure))
