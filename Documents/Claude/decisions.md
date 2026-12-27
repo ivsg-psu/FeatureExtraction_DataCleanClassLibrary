@@ -53,3 +53,12 @@ Affects: W001, W006.
 M1 to M5 come into `script_demo_DataClean.m` as steps that run on a fresh copy; M6 to M9 as sections that run only when `LargeData/` is there and say when they are skipped. The batch menu (M10) is still used, stays in `script_mainDataClean_mappingVan.m` and is repaired there, tested on made-up files only.  ← the list M1 to M10
 Note: decided before the branch of 2026-01-27 was found (Q009).
 Affects: W012, W013.
+
+## D010 · 2026-12-27 04:58 ET · Sean Brennan (passed on by the Kit's session, Kit Q389)
+"Let's hold on code fixes until we have the other repos available as well, as a comparison between them all is going to be necessary."  ← Q009
+By the Kit's message: D009 is on hold and will be asked again after the comparison; Q008 and Q011 wait too; what is done stays on Claude's branch.
+Affects: all W-items.
+
+## D011 · 2026-12-27 ET, about 4:58 AM · Sean Brennan (passed on by the Kit's session, Kit Q390 A)
+Heights use Altitude plus GeoSep, as in TransformClassLibrary; applied only after the hold (D010).  ← Q010 (A)
+Affects: W014.

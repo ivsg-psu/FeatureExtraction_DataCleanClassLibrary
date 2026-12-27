@@ -1,5 +1,5 @@
 # Work queue: DataCleanClassLibrary   (updated 2026-12-27)
-Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
+Next IDs: Q012 · S001 · W016 · D012 · T002 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,27 +15,29 @@ Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
 - **The time check**: `Functions/fcn_DataClean_checkDataTimeConsistency.m`, which decides what the cleaning functions repair.
 
 ## Priorities
-*As of: 2026-12-27 04:44*
+**HOLD on all code fixes (Sean, 2026-12-27 4:58 AM, D010): every card below waits for the comparison of this repo with the others. No code change, no move of M1 to M10, no template work.**
+*As of: 2026-12-27 05:01*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The cleaning functions work, and their tests pass
 *The demo's cleaning function runs, but some of its time checks were switched off in May 2025. The two other cleaning functions stop on the example data. 11 test scripts fail for reasons in the code or the test.*
-- **Status:** Now
+- **Status:** Paused
+- **Waits on:** Sean's comparison of the repos (D010)
 - **Goal:** G1
 - **What:** Decide about the switched-off time checks, then repair the cleaning functions and the failing tests one at a time.
 - **Why:** The demo can end without an error and still leave time errors in the data unseen.
 - **How:** One bug at a time, each with its test script first failing, then passing.
 - **Then:** Claude runs all tests again.
 - **Next by:** Sean
-- **Next:** Answer Q009 first (which branch is the base): Sean's branch of January 2026 removes most of these functions. Then Q008 and Q010.
+- **Next:** Compare the repos (Q009): Sean's branch of January 2026 removes most of these functions. Then Q008.
 - **Sean's part:** Light: three choices, 10 minutes
 - **Duration:** Claude 3 hours, Sean 10 min
 - **Can start:** after Q009
 - **As of:** 2026-12-27 04:44
 - **W-items:**
-  - W011 (Sean, light): this branch and Sean's January 2026 branch are one; next: Q009
-  - W010 (Sean, light): the time checks and cleaning functions agree (B001, B002, B003); next: Q008, after Q009
-  - W014 (Sean, light): heights in ENU are measured from the right zero; next: Q010
+  - W011 (Sean, heavy): this branch and Sean's January 2026 branch are one; next: Sean compares, starting from `Documents/Documentation_DataCleanClassLibrary_BranchComparison.md`
+  - W010 (Sean, light): the time checks and cleaning functions agree (B001, B002, B003); next: Q008, after the hold
+  - W014 (Claude, waiting): heights in ENU use Altitude plus GeoSep, with a test (D011). Resumes when: Sean ends the hold
   - W006 (Claude, waiting): the remaining failing tests pass or are corrected (B004, B005). Resumes when: Q009 is answered, since 9 of the 11 failing tests are removed on that branch
 
 ### #2 The demo holds what is worth keeping from the mapping-van script
@@ -57,7 +59,8 @@ Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
 
 ### #3 The library's needs are listed once and point one way
 *This library no longer calls a transform function. The LiDAR step was offered to TransformClassLibrary.*
-- **Status:** Now
+- **Status:** Paused
+- **Waits on:** Sean's comparison of the repos (D010)
 - **Goal:** G2
 - **What:** Remove the leftover transform functions, and keep one list of library versions.
 - **Why:** Two libraries that need each other each take two releases to update.
@@ -74,7 +77,8 @@ Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
 
 ### #4 Small facts and clean-ups
 *None of these changes a result.*
-- **Status:** Now
+- **Status:** Paused
+- **Waits on:** Sean's comparison of the repos (D010)
 - **Goal:** G2
 - **What:** Write down the IMU units where the fields are defined; settle stray and doubled files.
 - **Why:** A wrong guess of deg/s for rad/s changes a turn rate by a factor of 57.
@@ -91,10 +95,9 @@ Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
-*Self-contained: files, items, options (recommended first), what each leads to. Asked by the Kit's session in its chat, not here.*
+*Self-contained: files, items, options (recommended first), what each leads to. Asked by the Kit's session in its chat, not here. All on hold until Sean's comparison of the repos (D010), which answers Q009.*
 - **Q008** Commit 998dfaa (2025-05-20, "Create script_demo_DataClean") changed the time check, `fcn_DataClean_checkDataTimeConsistency.m`: four results are now set from other results or simply to "passed", and three checks are commented out. The demo can therefore finish while such time errors stay in the data. What should happen? A: switch the checks on again, and repair the cleaning functions until they pass on the example data. B: keep them off only for the demo, through a setting that prints which checks are skipped; they are on for everyone else. C: leave it as it is, and write the skipped checks into the README.
 - **Q009** Which version of this library is the one to work on? Sean's branch `ROS_Time_sample_intervals_match_centiSeconds_in_GPS_sensors` (commit be4d94c, 2026-01-27, "Significant clean-up work", not merged) removes the time-cleaning functions and moves the loading functions to `Functions/DEPRECATED_TO_LOADDATA/`; `main`, from which Claude's branch started, still has them all, plus X. Cao's demo of May 2025. A: Sean's branch is the direction: Claude carries this branch's still-useful changes over to it, and M1 to M9 use the library LoadRawDataToMATLAB. B: `main` is the direction: Claude goes on here, and Sean's branch is set aside. C: Claude first makes a list of every difference, for Sean to choose from.
-- **Q010** Heights: both functions that convert GPS positions use Altitude as it is; none adds GeoSep. In the three example files GeoSep is -34.27 m, so heights come out 34.27 m higher than with Altitude plus GeoSep, the formula Sean chose for TransformClassLibrary (Kit Q385). Should this library change too? A: yes, Altitude plus GeoSep, with a test. B: no change.
 - **Q011** What should "Data cleaning" and "Kalman filtering" do in the batch menu of `script_mainDataClean_mappingVan.m`? The code does not say; the only hint is old, commented-out code in `fcn_DataClean_cleanData.m:823-908`, where steps 1 to 8 remove outliers, align and merge, and step 9 is a Kalman filter. A: for now both say "not available yet" and stop, without marking any file as done. B: data cleaning runs steps 1 to 8 and Kalman filtering runs step 9, which first need work to run again. C: something else (Sean says what). Until Sean answers, the script does A.
 
 ### Tests to run
@@ -116,7 +119,7 @@ Next IDs: Q012 · S001 · W016 · D010 · T002 · B006 · L001 · R001
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
 - **W001** What `script_mainDataClean_mappingVan.m` does that the demo does not (from reading). M1 name cleaning on example data; M2 making test data; M3 joining structures (calls `fcn_DataClean_stichStructures`, misspelled); M4 ENU origin per site and map-image shift; M5 input-check and debug settings; M6 loading one bag folder; M7 loading all bag folders and saving them; M8 finding merged MAT files by identifiers; M9 pulling one field from all sensors (inputs in the wrong order); M10 the batch menu on drive F: (options 2 and 3 only set flags; the result is not saved; two variables are never set). Sean's choice: D009. Shown by a test (2026-12-27): M3's misspelled function does not exist, and the right one, `fcn_DataClean_stitchStructures`, works; M9's call stops (`fcn_DataClean_loadMappingVanDataFromFile.m:273`), and with the identifiers as second input it runs on an empty folder.
-- **W011** Sean's branch has one commit that `main` lacks (be4d94c); `main` has 8 commits by X. Cao, from 2024-11-20 to 2025-05-20, that it lacks. It also removes `script_mainDataClean_loadAndSaveAllSitesRawData.m`, has no `script_demo_DataClean.m`, and installs LoadRawDataToMATLAB_v2025_09_23b and DebugTools_v2025_09_26b. By reading, it does not run alone either: its `fcn_DataClean_cleanData.m:276` calls the time check it removed. Where the time-cleaning functions went is not visible from this repo. Files that both branches changed or removed will conflict in a merge.
+- **W011** Sean's branch has one commit that `main` lacks (be4d94c); `main` has 8 commits by X. Cao, from 2024-11-20 to 2025-05-20, that it lacks. It also removes `script_mainDataClean_loadAndSaveAllSitesRawData.m`, has no `script_demo_DataClean.m`, and installs LoadRawDataToMATLAB_v2025_09_23b and DebugTools_v2025_09_26b. By reading, it does not run alone either: its `fcn_DataClean_cleanData.m:276` calls the time check it removed. The time-cleaning functions seem to have gone to a library whose functions start with `fcn_TimeClean_` (a guess, from a rename script on that branch). The full comparison: `Documents/Documentation_DataCleanClassLibrary_BranchComparison.md`. Files that both branches changed or removed will conflict in a merge.
 - **W013** `bytesPerSecond` and `timeInSeconds` were never set in the script's history either (`git log -S`), so there is no old value to restore; the menu now measures its speed and estimates the time left. Repaired 2026-12-27: the result is saved under the same file name in `Merged_01_TimeCleaned`; a file that fails is named and does not stop the others; choices 2 and 3 say they are not available yet. Shown by 7 runs of the script's own menu section on 3 made-up files: with a stand-in for the cleaning function, 2 good files are saved and the bad one is named, a second run lists them as done, and refusing to overwrite changes nothing; with the real `fcn_DataClean_cleanData`, all 3 fail (B002) and nothing is saved. Test: `Project_DataCleanClassLibrary\scratch\claudeRun_menu.m`. The example sections of the script that need no LargeData also run now (M1, M2, M3); M9's corrected call was tested on an empty folder only.
 - **W014** Shown by a test: on 8 receivers in 3 example files, `fcn_DataClean_fillGPSENUFields` gives exactly the height for Altitude alone, and so does `fcn_Transform_convertLLA2ENU` on the 5 in the two files it can read. Not shown here: which formula is right, since these files hold no receiver to compare with, and whether the base-station heights in the scripts are above sea level or above the ellipsoid.
 - **W003** The request is REQ_DataCleanClassLibrary_W003. Left here until then: `Functions/Temp/` (2 functions), `Functions/fcn_Transform_convertLLA2ENU.m`, `Data/Transformation/` (3 files). Shown by a test: `fcn_DataClean_fillGPSENUFields` gives exactly the values of `fcn_Transform_convertLLA2ENU` on ExampleData_cleanData2 and 3. The changed test script itself needs LargeData, so its change is only read.
